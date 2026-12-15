@@ -85,7 +85,7 @@ android {
   // LocalJarvis: only wire up the CMake native build when the llama.cpp bridge sources are
   // vendored in. When `src/main/cpp/CMakeLists.txt` is absent (the default upstream checkout),
   // the build behaves exactly as before and only ships the .litertlm runtime. Prebuilt
-  // `*.so` files dropped into `src/main/jniLibs/arm64-v8a/` are always packaged, regardless.}
+  // `*.so` files dropped into `src/main/jniLibs/arm64-v8a/` are always packaged, regardless.
   }
 }
 
