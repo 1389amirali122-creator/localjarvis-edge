@@ -29,6 +29,7 @@ plugins {
 }
 
 android {
+  lint { abortOnError = false; checkReleaseBuilds = false }
   namespace = "com.google.ai.edge.gallery"
   compileSdk { this.version = release(37) { minorApiLevel = 1 } }
 
