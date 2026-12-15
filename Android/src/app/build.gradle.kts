@@ -34,6 +34,7 @@ android {
   compileSdk { this.version = release(37) { minorApiLevel = 1 } }
 
   defaultConfig {
+    ndk { abiFilters += "arm64-v8a" }
     // LocalJarvis: renamed application id from the upstream Edge Gallery package.
     applicationId = "com.localjarvis"
     minSdk = 31
