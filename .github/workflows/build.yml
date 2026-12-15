@@ -1,0 +1,172 @@
+# Copyright 2025 Google LLC
+# Copyright 2025 LocalJarvis contributors
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# LocalJarvis: builds the Android APK on every push / PR, signs it with the
+# debug keystore (or an uploadable release keystore when secrets are configured),
+# and uploads the signed APK + mapping file as workflow artifacts.
+
+name: Build LocalJarvis APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+# Cancel superseded runs on the same ref so we don't burn CI minutes.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build APK (debug-signed release)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    env:
+      # Gradle + AGP 9.x need JDK 17+. Temurin 21 is the safest LTS that also
+      # supports the Kotlin 2.2 / Compose Compiler version pinned in libs.versions.toml.
+      JAVA_VERSION: '21'
+      GRADLE_OPTS: '-Dorg.gradle.daemon=false -Dorg.gradle.workers.max=4 -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Need full history for `git describe` if we ever tag releases.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          # The project targets compileSdk 37 (Android 16 QPR1). setup-android
+          # installs the latest stable cmdline-tools; `sdkmanager` then installs
+          # the platform/build-tools/NDK we need via the post-setup hook below.
+          packages: |
+            platforms;android-37
+            platforms;android-36
+            build-tools;37.0.0
+            ndk;27.0.12077973
+            cmake;3.22.1
+
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.android/sdk
+          key: gradle-${{ runner.os }}-${{ hashFiles('Android/src/gradle/libs.versions.toml', 'Android/src/app/build.gradle.kts', 'Android/src/build.gradle.kts', 'Android/src/settings.gradle.kts') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      - name: Grant execute permission for gradlew
+        working-directory: Android/src
+        run: chmod +x ./gradlew
+
+      - name: Assemble release APK
+        working-directory: Android/src
+        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
+
+      # The release build type is configured to sign with the debug keystore by
+      # default (see app/build.gradle.kts). When the keystore-base64 secret is
+      # present we re-sign with a real upload key using apksigner.
+      - name: Decode upload keystore (when configured)
+        if: ${{ env.KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.LOCALJARVIS_KEYSTORE_BASE64 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keystore"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keystore/localjarvis.jks"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/keystore/localjarvis.jks" >> "$GITHUB_ENV"
+
+      - name: Re-sign release APK with apksigner (when keystore is configured)
+        if: ${{ env.KEYSTORE_PATH != '' }}
+        env:
+          KEYSTORE_PATH: ${{ env.KEYSTORE_PATH }}
+          KEY_ALIAS: ${{ secrets.LOCALJARVIS_KEY_ALIAS }}
+          KEYSTORE_PASSWORD: ${{ secrets.LOCALJARVIS_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.LOCALJARVIS_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          APK_DIR="Android/src/app/build/outputs/apk/release"
+          UNSIGNED="$APK_DIR/app-release-unsigned.apk"
+          SIGNED="$APK_DIR/app-release.apk"
+
+          # If the release build already produced a debug-signed `app-release.apk`,
+          # rename it so apksigner writes a fresh signed APK in its place.
+          if [ -f "$SIGNED" ]; then
+            mv "$SIGNED" "$UNSIGNED"
+          fi
+
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign \
+            --ks "$KEYSTORE_PATH" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass "pass:$KEYSTORE_PASSWORD" \
+            --key-pass "pass:$KEY_PASSWORD" \
+            --out "$SIGNED" \
+            "$UNSIGNED"
+
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$SIGNED"
+
+      - name: Verify APK
+        working-directory: Android/src
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK" ]; then
+            echo "Expected APK not found at $APK"
+            ls -la app/build/outputs/apk/release/ || true
+            exit 1
+          fi
+          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$APK" | head -n 20
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: localjarvis-apk-${{ github.sha }}
+          path: |
+            Android/src/app/build/outputs/apk/release/*.apk
+            Android/src/app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      # Optional GitHub Release step. Triggers only when the workflow was
+      # started by pushing a `v*` tag. Skipped on branch pushes / PRs.
+      - name: Attach APK to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') && env.GITHUB_TOKEN != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            Android/src/app/build/outputs/apk/release/app-release.apk
+            Android/src/app/build/outputs/mapping/release/mapping.txt
+          draft: true
+          generate_release_notes: true

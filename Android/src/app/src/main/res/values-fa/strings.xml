@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Copyright 2025 Google LLC
+ Copyright 2025 LocalJarvis contributors
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+
+ LocalJarvis: Persian (Farsi / فارسی) string overrides. Only the keys that are actually
+ shown in the LocalJarvis UI need to be translated; the Android resource system falls back
+ to the default `values/strings.xml` for any key not listed here.
+-->
+
+<resources xmlns:tools="http://schemas.android.com/tools">
+  <!-- Brand name is intentionally kept in Latin script. -->
+  <string name="app_name" translatable="false">LocalJarvis</string>
+  <string name="app_name_first_part" translatable="false">Local</string>
+  <string name="app_name_second_part" translatable="false">Jarvis</string>
+
+  <!-- LocalJarvis core UI strings (Persian). -->
+  <string name="jarvis_chat" translatable="true">گفتگو</string>
+  <string name="jarvis_models" translatable="true">مدل‌ها</string>
+  <string name="jarvis_settings" translatable="true">تنظیمات</string>
+  <string name="jarvis_send" translatable="true">ارسال</string>
+  <string name="jarvis_new_chat" translatable="true">گفتگوی جدید</string>
+  <string name="jarvis_delete" translatable="true">حذف</string>
+  <string name="jarvis_download" translatable="true">دانلود</string>
+  <string name="jarvis_loading" translatable="true">در حال بارگذاری…</string>
+  <string name="jarvis_listening" translatable="true">در حال گوش‌دادن…</string>
+  <string name="jarvis_thinking" translatable="true">در حال فکر کردن…</string>
+  <string name="jarvis_offline" translatable="true">آفلاین</string>
+  <string name="jarvis_model_not_loaded" translatable="true">مدل بارگذاری نشده</string>
+  <string name="jarvis_select_model" translatable="true">انتخاب مدل</string>
+  <string name="jarvis_voice_input" translatable="true">ورودی صوتی</string>
+  <string name="jarvis_stop" translatable="true">توقف</string>
+  <string name="jarvis_clear_chat" translatable="true">پاک کردن گفتگو</string>
+  <string name="jarvis_import_custom_model" translatable="true">وارد کردن مدل دلخواه</string>
+  <string name="jarvis_vosk_model_path" translatable="true">پوشهٔ مدل Vosk</string>
+  <string name="jarvis_vosk_model_path_not_set" translatable="true">تنظیم نشده — برای انتخاب پوشهٔ مدل فارسی Vosk ضربه بزنید</string>
+
+  <!-- Common chat / model strings used in the upstream UI that are translated for Persian. -->
+  <string name="cancel" translatable="true">انصراف</string>
+  <string name="close" translatable="true">بستن</string>
+  <string name="delete" translatable="true">حذف</string>
+  <string name="add" translatable="true">افزودن</string>
+  <string name="settings" translatable="true">تنظیمات</string>
+  <string name="models" translatable="true">مدل‌ها</string>
+  <string name="chat" translatable="true">گفتگو</string>
+  <string name="send" translatable="true">ارسال</string>
+  <string name="new_chat" translatable="true">گفتگوی جدید</string>
+  <string name="download" translatable="true">دانلود</string>
+  <string name="loading" translatable="true">در حال بارگذاری…</string>
+  <string name="listening" translatable="true">در حال گوش‌دادن…</string>
+  <string name="thinking" translatable="true">در حال فکر کردن…</string>
+  <string name="offline" translatable="true">آفلاین</string>
+  <string name="model_not_loaded" translatable="true">مدل بارگذاری نشده</string>
+  <string name="select_model" translatable="true">انتخاب مدل</string>
+  <string name="voice_input" translatable="true">ورودی صوتی</string>
+  <string name="stop" translatable="true">توقف</string>
+  <string name="clear_chat" translatable="true">پاک کردن گفتگو</string>
+
+  <!-- Common status / error / category labels. -->
+  <string name="all" translatable="true">همه</string>
+  <string name="resume_download" translatable="true">ادامه</string>
+  <string name="discard_partial_download" translatable="true">دور ریختن</string>
+  <string name="keep_downloading" translatable="true">ادامه دادن</string>
+  <string name="stop_and_delete_download" translatable="true">توقف</string>
+  <string name="aichat_initializing_title" translatable="true">در حال آماده‌سازی مدل</string>
+  <string name="aichat_initializing_content" translatable="true">کمی صبر کنید، ممکن است تا ۱ دقیقه طول بکشد</string>
+  <string name="chat_textinput_placeholder" translatable="true">پیام خود را بنویسید…</string>
+  <string name="chat_you" translatable="true">شما</string>
+  <string name="chat_llm_agent_name" translatable="true">دستیار</string>
+  <string name="show_thinking" translatable="true">نمایش تفکر</string>
+  <string name="category_llm" translatable="true">مدل زبانی</string>
+  <string name="category_agents" translatable="true">عامل‌ها</string>
+  <string name="category_classical_ml" translatable="true">یادگیری ماشین کلاسیک</string>
+  <string name="category_experimental" translatable="true">آزمایشی</string>
+  <string name="model_unavailable_status" translatable="true">غیرقابل دسترس</string>
+  <string name="model_download_failed_status" translatable="true">دانلود ناموفق بود</string>
+  <string name="model_download_error_no_internet" translatable="true">اتصال اینترنت وجود ندارد</string>
+  <string name="model_download_error_connection_lost" translatable="true">اتصال قطع شد</string>
+  <string name="model_download_error_not_enough_storage" translatable="true">فضای کافی نیست</string>
+  <string name="model_import_default_display_name" translatable="true">مدل واردشده</string>
+</resources>
