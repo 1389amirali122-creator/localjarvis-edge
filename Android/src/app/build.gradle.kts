@@ -54,7 +54,16 @@ android {
     // LocalJarvis: native build flags for llama.cpp JNI bridge. These are only consumed when
     // the matching `android.externalNativeBuild.cmake.path` is set below, which in turn only
     // happens when `src/main/cpp/CMakeLists.txt` exists. This keeps the upstream .litertlm-only
-    // build working untouched when the cpp folder is absent.}
+    // build working untouched when the cpp folder is absent.
+    externalNativeBuild {
+      cmake {
+        arguments += listOf("-DANDROID_STL=c++_shared")
+        cFlags += "-DLOCALJARVIS_LLAMA=1"
+        cppFlags += "-DLOCALJARVIS_LLAMA=1"
+        // Build only the arm64-v8a ABI to match the prebuilt .so files.
+        abiFilters += "arm64-v8a"
+      }
+    }
   }
 
   buildTypes {
@@ -86,6 +95,14 @@ android {
   // vendored in. When `src/main/cpp/CMakeLists.txt` is absent (the default upstream checkout),
   // the build behaves exactly as before and only ships the .litertlm runtime. Prebuilt
   // `*.so` files dropped into `src/main/jniLibs/arm64-v8a/` are always packaged, regardless.
+  externalNativeBuild {
+    val cmakeLists = file("src/main/cpp/CMakeLists.txt")
+    if (cmakeLists.exists()) {
+      cmake {
+        path = cmakeLists
+        version = "3.22.1"
+      }
+    }
   }
 }
 
@@ -172,6 +189,7 @@ dependencies {
   // Gallery ships only MLKit / MediaPipe / system speech engines, which do not include
   // offline Persian. Vosk runs fully offline with a small (~50 MB) Persian acoustic model
   // loaded from the user's storage.
+  implementation("com.alphacephei:vosk-android:0.3.47")
   // LocalJarvis: document/file picker for importing custom .litertlm and .gguf model files
   // from any folder via the Storage Access Framework. androidx.activity.compose already
   // exposes the launcher primitives, this only pulls in the typed contracts helpers.
