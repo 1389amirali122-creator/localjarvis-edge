@@ -277,14 +277,54 @@ object LlmChatModelHelper : LlmModelHelper {
         ioDispatcher = ioDispatcher,
       )
     // Create an instance of LiteRT LM engine and conversation.
+    // LocalJarvis: Try preferred backend first. If it fails (e.g. GPU model without
+    // prefill_decode section), automatically retry with CPU backend.
+    // This is the same behavior as our original LocalJarvis app that successfully
+    // loaded gemma-4-E2B-it-gpu.litertlm.
+    var engine: Engine? = null
     try {
       val enableBenchmark = false
       ExperimentalFlags.enableBenchmark = enableBenchmark
       ExperimentalFlags.enableSpeculativeDecoding = speculativeDecoding
       Log.d(TAG, "Speculative decoding enabled: $speculativeDecoding")
-      val engine = Engine(engineConfig)
+
+      // First attempt: preferred backend (GPU or CPU)
       try {
+        Log.d(TAG, "Trying backend: $preferredBackend")
+        engine = Engine(engineConfig)
         engine.initialize()
+      } catch (firstErr: Exception) {
+        Log.w(TAG, "First backend ($preferredBackend) failed: ${firstErr.message}")
+
+        // If we were using GPU, retry with CPU
+        if (preferredBackend != Backend.CPU()) {
+          Log.i(TAG, "Falling back to CPU backend...")
+          try {
+            engine?.close()
+          } catch (_: Exception) {}
+          engine = null
+
+          val cpuEngineConfig =
+            EngineConfig(
+              modelPath = modelPath,
+              backend = Backend.CPU(),
+              visionBackend = if (shouldEnableImage) Backend.CPU() else null,
+              audioBackend = if (shouldEnableAudio) Backend.CPU() else null,
+              maxNumTokens = maxTokens,
+              cacheDir =
+                if (modelPath.startsWith("/data/local/tmp"))
+                  context.getExternalFilesDir(null)?.absolutePath
+                else null,
+            )
+          ExperimentalFlags.enableBenchmark = false
+          ExperimentalFlags.enableSpeculativeDecoding = speculativeDecoding
+          engine = Engine(cpuEngineConfig)
+          engine.initialize()
+          Log.i(TAG, "CPU backend initialized successfully!")
+        } else {
+          // Already CPU, can't fallback further
+          throw firstErr
+        }
       } finally {
         ExperimentalFlags.enableSpeculativeDecoding = false
         ExperimentalFlags.enableBenchmark = false
@@ -292,29 +332,21 @@ object LlmChatModelHelper : LlmModelHelper {
 
       val conversation =
         try {
-          createInitialConversation?.invoke(engine)
+          createInitialConversation?.invoke(engine!!)
         } catch (e: Exception) {
           try {
-            engine.close()
+            engine?.close()
           } catch (_: Exception) {}
           throw e
         }
       model.markInitialized(
         LlmModelInstance(
-          engine = engine,
+          engine = engine!!,
           conversation = conversation,
           metricsTracker = metricsTracker,
         )
       )
     } catch (e: Exception) {
-      // LocalJarvis: detect the "TF_LITE_PREFILL_DECODE not found" / "NOT_FOUND" error that the
-      // LiteRT-LM native runtime raises when the user picked a GPU-only `.litertlm` build
-      // (e.g. `gemma-4-E2B-it-gpu.litertlm`). The CPU variant (`gemma-4-E2B-it.litertlm`)
-      // ships the prefill/decode section the runtime needs, so we surface a Persian hint
-      // telling the user to import the CPU build instead. We also pre-empt the engine call
-      // entirely when the file name itself advertises the GPU variant, because even CPU
-      // initialization of a GPU-built payload fails in ways the native code does not phrase
-      // as a "prefill/decode" error.
       val rawMessage = e.message ?: ""
       val modelFileName = model.downloadInfo.downloadFileName.lowercase()
       val isGpuModelFile =
