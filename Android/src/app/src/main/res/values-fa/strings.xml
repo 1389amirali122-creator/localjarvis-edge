@@ -306,7 +306,6 @@
 
   <!-- LocalJarvis: Persian system prompt reminder shown briefly on first chat open. -->
   <string name="jarvis_persian_prompt_notice" translatable="true">LocalJarvis به‌صورت پیش‌فرض به فارسی پاسخ می‌دهد. می‌توانید این رفتار را در تنظیمات تغییر دهید.</string>
-</resources>
   <!-- Critical UI translations -->
   <string name="settings_dialog_title">تنظیمات</string>
   <string name="settings_dialog_appearance">ظاهر</string>
@@ -423,3 +422,4 @@
   <string name="error_loading_model_list">خطا در بارگذاری لیست مدل‌ها</string>
   <string name="check_internet_connection">لطفاً اتصال اینترنت خود را بررسی کنید</string>
   <string name="loading_model_list">در حال بارگذاری لیست مدل‌ها</string>
+</resources>
