@@ -213,6 +213,8 @@ fun HomeScreen(
             onResult = { info, error ->
               if (info != null) {
                 Log.d(TAG, "Imported custom model: ${info.fileName}")
+                // هوشمند: After successful import, navigate to chat task
+                tasks.firstOrNull()?.let { task -> navigateToTaskScreen(task) }
               } else {
                 Log.w(TAG, "Custom model import failed: $error")
               }
@@ -319,7 +321,7 @@ fun HomeScreen(
                   icon = Icons.Rounded.Link,
                   onClick = {
                     scope.launch { drawerState.close() }
-                    importModelLauncher.launch(arrayOf("*/*"))
+                    onModelsClicked()
                   },
                   modifier = Modifier.weight(1f),
                   iconBrush =
@@ -477,7 +479,7 @@ fun HomeScreen(
                   ImportModelButton(
                     enableAnimation = enableAnimation,
                     onClick = {
-                      importModelLauncher.launch(arrayOf("*/*"))
+                      onModelsClicked()
                     },
                   )
                   when {
