@@ -187,6 +187,14 @@ fun HomeScreen(
     uiState.tasks.filter { it.id == com.google.ai.edge.gallery.data.BuiltInTaskId.LLM_CHAT }
   }
 
+  // هوشمند: Auto-navigate to chat task immediately — skip home screen
+  LaunchedEffect(tasks) {
+    tasks.firstOrNull()?.let { task ->
+      kotlinx.coroutines.delay(100) // brief delay to let UI settle
+      navigateToTaskScreen(task)
+    }
+  }
+
   // LocalJarvis: SAF file picker for importing a custom .litertlm / .gguf model. The picked
   // URI is forwarded to [ModelManagerViewModel.importCustomModelFile], which copies the
   // file into the app's imports/ directory, registers it as an imported model, and (via
