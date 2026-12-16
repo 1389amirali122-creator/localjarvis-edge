@@ -15,9 +15,10 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 
- LocalJarvis: Persian (Farsi / فارسی) string overrides. Only the keys that are actually
- shown in the LocalJarvis UI need to be translated; the Android resource system falls back
- to the default `values/strings.xml` for any key not listed here.
+ LocalJarvis: Persian (Farsi / فارسی) string overrides. Covers every string the
+ LocalJarvis UI surfaces — navigation, chat, model manager, settings, accessibility,
+ errors, and empty states. Keys that are not listed here fall back to the default
+ `values/strings.xml`.
 -->
 
 <resources xmlns:tools="http://schemas.android.com/tools">
@@ -44,6 +45,10 @@
   <string name="jarvis_stop" translatable="true">توقف</string>
   <string name="jarvis_clear_chat" translatable="true">پاک کردن گفتگو</string>
   <string name="jarvis_import_custom_model" translatable="true">وارد کردن مدل دلخواه</string>
+  <string name="jarvis_import_model_button" translatable="true">وارد کردن مدل</string>
+  <string name="jarvis_import_model_hint" translatable="true">یک فایل .litertlm یا .gguf از دستگاه خود انتخاب کنید</string>
+  <string name="jarvis_no_model_yet" translatable="true">هنوز مدل وارد نشده است</string>
+  <string name="jarvis_no_model_yet_content" translatable="true">برای شروع، یک مدل LiteRT-LM (با پسوند .litertlm) را وارد کنید. نسخه CPU مدل‌ها (بدون -gpu در نام فایل) به‌درستی اجرا می‌شوند.</string>
   <string name="jarvis_vosk_model_path" translatable="true">پوشهٔ مدل Vosk</string>
   <string name="jarvis_vosk_model_path_not_set" translatable="true">تنظیم نشده — برای انتخاب پوشهٔ مدل فارسی Vosk ضربه بزنید</string>
 
@@ -52,6 +57,7 @@
   <string name="close" translatable="true">بستن</string>
   <string name="delete" translatable="true">حذف</string>
   <string name="add" translatable="true">افزودن</string>
+  <string name="added" translatable="true">افزوده شد</string>
   <string name="settings" translatable="true">تنظیمات</string>
   <string name="models" translatable="true">مدل‌ها</string>
   <string name="chat" translatable="true">گفتگو</string>
@@ -67,6 +73,11 @@
   <string name="voice_input" translatable="true">ورودی صوتی</string>
   <string name="stop" translatable="true">توقف</string>
   <string name="clear_chat" translatable="true">پاک کردن گفتگو</string>
+  <string name="copy" translatable="true">رونوشت</string>
+  <string name="done" translatable="true">انجام شد</string>
+  <string name="retry" translatable="true">تلاش دوباره</string>
+  <string name="reset" translatable="true">بازنشانی</string>
+  <string name="learn_more" translatable="true">اطلاعات بیشتر و مجوز مدل</string>
 
   <!-- Common status / error / category labels. -->
   <string name="all" translatable="true">همه</string>
@@ -79,15 +90,220 @@
   <string name="chat_textinput_placeholder" translatable="true">پیام خود را بنویسید…</string>
   <string name="chat_you" translatable="true">شما</string>
   <string name="chat_llm_agent_name" translatable="true">دستیار</string>
+  <string name="chat_generic_agent_name" translatable="true">دستیار</string>
+  <string name="chat_history_title" translatable="true">تاریخچه گفتگو</string>
+  <string name="chat_history_demo_notice" translatable="true">تاریخچه گفتگو میان نمایش‌ها ذخیره نمی‌شود.</string>
   <string name="show_thinking" translatable="true">نمایش تفکر</string>
   <string name="category_llm" translatable="true">مدل زبانی</string>
   <string name="category_agents" translatable="true">عامل‌ها</string>
   <string name="category_classical_ml" translatable="true">یادگیری ماشین کلاسیک</string>
   <string name="category_experimental" translatable="true">آزمایشی</string>
+  <string name="category_unlabeled" translatable="true"> بدون برچسب</string>
   <string name="model_unavailable_status" translatable="true">غیرقابل دسترس</string>
   <string name="model_download_failed_status" translatable="true">دانلود ناموفق بود</string>
   <string name="model_download_error_no_internet" translatable="true">اتصال اینترنت وجود ندارد</string>
   <string name="model_download_error_connection_lost" translatable="true">اتصال قطع شد</string>
   <string name="model_download_error_not_enough_storage" translatable="true">فضای کافی نیست</string>
   <string name="model_import_default_display_name" translatable="true">مدل واردشده</string>
+  <string name="loading_model_list" translatable="true">در حال بارگذاری فهرست مدل‌ها…</string>
+  <string name="error_internet_connection" translatable="true">لطفاً اتصال اینترنت خود را بررسی کنید و دوباره امتحان کنید.</string>
+
+  <!-- Navigation / drawer / model manager labels. -->
+  <string name="drawer_settings_label" translatable="true">تنظیمات</string>
+  <string name="drawer_settings_description" translatable="true">مدیریت تنظیمات برنامه</string>
+  <string name="drawer_models_label" translatable="true">مدل‌ها</string>
+  <string name="drawer_models_description" translatable="true">مدیریت، وارد کردن و اجرای مدل‌ها</string>
+  <string name="model_manager" translatable="true">مدیریت مدل</string>
+  <string name="model_manager_models_count_title" translatable="true">مدل‌ها (%1$d)</string>
+  <string name="model_manager_select_task_title" translatable="true">یک مورد استفاده برای آزمایش انتخاب کنید</string>
+
+  <!-- Benchmark strings. -->
+  <string name="benchmark" translatable="true">محک</string>
+  <string name="benchmark_model" translatable="true">محک مدل</string>
+  <string name="benchmark_results" translatable="true">نتایج محک</string>
+  <string name="benchmark_no_results" translatable="true">نتیجه‌ای موجود نیست</string>
+  <string name="running_benchmark_msg" translatable="true">در حال اجرای محک مدل…</string>
+  <string name="delete_benchmark_result_dialog_title" translatable="true">حذف نتیجه محک</string>
+  <string name="delete_benchmark_result_dialog_content" translatable="true">آیا از حذف این نتیجه محک مطمئن هستید؟</string>
+  <string name="benchmark_config_dialog_title" translatable="true">پیکربندی محک</string>
+  <string name="run_benchmark_confirmation_msg" translatable="true">این فرایند معمولاً چند دقیقه طول می‌کشد و پس از شروع قابل قطع نیست. می‌خواهید ادامه دهید؟</string>
+
+  <!-- Prompt Lab strings. -->
+  <string name="prompt_lab_response_placeholder" translatable="true">پاسخ اینجا نمایش داده می‌شود</string>
+  <string name="prompt_lab_enter_content_placeholder" translatable="true">محتوا را وارد کنید</string>
+  <string name="prompt_lab_select_example_title" translatable="true">یک نمونه انتخاب کنید</string>
+  <string name="prompt_lab_tab_free_form" translatable="true">آزاد</string>
+  <string name="prompt_lab_tab_rewrite_tone" translatable="true">تغییر لحن</string>
+  <string name="prompt_lab_tab_summarize_text" translatable="true">خلاصه‌سازی</string>
+  <string name="prompt_lab_tab_code_snippet" translatable="true">قطعه کد</string>
+  <string name="prompt_lab_label_tone" translatable="true">لحن</string>
+  <string name="prompt_lab_label_style" translatable="true">سبک</string>
+  <string name="prompt_lab_label_language" translatable="true">زبان</string>
+  <string name="prompt_lab_tone_formal" translatable="true">رسمی</string>
+  <string name="prompt_lab_tone_casual" translatable="true">غیررسمی</string>
+  <string name="prompt_lab_tone_friendly" translatable="true">دوستانه</string>
+  <string name="prompt_lab_tone_polite" translatable="true">مؤدبانه</string>
+  <string name="prompt_lab_tone_enthusiastic" translatable="true">پرانرژی</string>
+  <string name="prompt_lab_tone_concise" translatable="true">مختصر</string>
+  <string name="prompt_lab_summary_key_bullet_points" translatable="true">نقاط کلیدی (۳ تا ۵ مورد)</string>
+  <string name="prompt_lab_summary_short_paragraph" translatable="true">پاراگراف کوتاه (۱ تا ۲ جمله)</string>
+  <string name="prompt_lab_summary_concise_summary" translatable="true">خلاصه مختصر (حدود ۵۰ کلمه)</string>
+  <string name="prompt_lab_summary_headline_title" translatable="true">عنوان / تیتر</string>
+  <string name="prompt_lab_summary_one_sentence" translatable="true">خلاصه یک‌جمله‌ای</string>
+  <string name="prompt_lab_preview_prompt" translatable="true">پیش‌نمایش درخواست</string>
+
+  <!-- Task labels and descriptions. -->
+  <string name="task_label_ai_chat" translatable="true">گفتگو</string>
+  <string name="task_label_prompt_lab" translatable="true">آزمایشگاه درخواست</string>
+  <string name="task_label_ask_image" translatable="true">سؤال از تصویر</string>
+  <string name="task_label_audio_scribe" translatable="true">پیاده‌سازی صدا</string>
+  <string name="task_label_tiny_garden" translatable="true">باغچه کوچک</string>
+  <string name="task_label_agent_skills" translatable="true">مهارت‌های عامل</string>
+  <string name="task_label_smart_album" translatable="true">جستجوی آنی رسانه</string>
+  <string name="task_desc_ai_chat" translatable="true">گفتگو با مدل‌های زبانی روی دستگاه</string>
+  <string name="task_short_desc_ai_chat" translatable="true">گفتگو با یک LLM روی دستگاه</string>
+  <string name="task_desc_ask_image" translatable="true">پرسیدن سؤال درباره تصویر با مدل‌های زبانی روی دستگاه</string>
+  <string name="task_short_desc_ask_image" translatable="true">سؤال از تصاویر</string>
+  <string name="task_desc_audio_scribe" translatable="true">پیاده‌سازی و ترجمهٔ فوری کلیپ‌های صوتی با مدل‌های زبانی روی دستگاه</string>
+  <string name="task_short_desc_audio_scribe" translatable="true">پیاده‌سازی و ترجمه صدا</string>
+  <string name="task_desc_prompt_lab" translatable="true">کاربردهای تک‌نوبتی با مدل‌های زبانی روی دستگاه</string>
+  <string name="task_short_desc_prompt_lab" translatable="true">کاربردهای تک‌نوبتی</string>
+  <string name="task_desc_agent_skills" translatable="true">گفتگو با مدل‌های زبانی روی دستگاه به‌همراه مهارت‌ها و ابزارها</string>
+  <string name="task_short_desc_agent_skills" translatable="true">انجام کارهای عاملانه با گفتگو</string>
+  <string name="task_desc_mobile_actions" translatable="true">انجام عملیات دستگاه از طریق Function Gemma</string>
+  <string name="task_desc_tiny_garden" translatable="true">با زبان طبیعی در این مینی‌بازی کاملاً آفلاین بکارید، آبیاری کنید و برداشت کنید.</string>
+  <string name="task_short_desc_tiny_garden" translatable="true">بکارید با زبان طبیعی</string>
+  <string name="task_desc_video_moment_finder" translatable="true">جستجوی لحظه‌ها در ویدیوها با زبان طبیعی و EmbeddingGemma 2</string>
+  <string name="task_short_desc_video_moment_finder" translatable="true">جستجوی لحظه‌ها در ویدیو</string>
+  <string name="task_desc_smart_album" translatable="true">سازماندهی و جستجوی عکس‌ها و ویدیوها به‌صورت محلی با EmbeddingGemma 2</string>
+  <string name="task_short_desc_smart_album" translatable="true">سازماندهی و جستجوی عکس‌ها</string>
+  <string name="task_short_desc_decision_lab" translatable="true">تصمیم‌های ساختاریافته بدون توکن</string>
+  <string name="task_desc_decision_lab" translatable="true">ارزیابی طرح‌های بولی، انتخاب و امتیاز در یک پاس رو به جلوی embedding با احتمالات کالیبره‌شده و رمزگشایی بدون توکن.</string>
+
+  <!-- Empty-state copy. -->
+  <string name="aichat_emptystate_title" translatable="true">گفتگو</string>
+  <string name="aichat_emptystate_content" translatable="true">گفتگو با مدل‌های زبانی روی دستگاه.</string>
+  <string name="aichat_emptystate_support_audio" translatable="true">پشتیبانی از ۱ کلیپ صوتی تا ۳۰ ثانیه.</string>
+  <string name="askimage_emptystate_title" translatable="true">سؤال از تصویر</string>
+  <string name="askaudio_emptystate_title" translatable="true">پیاده‌سازی صدا</string>
+  <string name="askaudio_emptystate_content" translatable="true">برای شروع، روی دکمهٔ + ضربه بزنید تا یک کلیپ صوتی (حداکثر ۱ کلیپ تا ۳۰ ثانیه) اضافه شود و درخواست خود را برای پیاده‌سازی یا ترجمه بنویسید!</string>
+
+  <!-- Home screen promotional copy. -->
+  <string name="explore_other_use_cases" translatable="true">کاوش در کاربردهای دیگر</string>
+  <string name="explore_latest_demo_title" translatable="true">آخرین دمو را کاوش کنید</string>
+  <string name="explore_latest_demo_description" translatable="true">آخرین دمو را که با MediaPipe ساخته شده امتحان کنید.</string>
+  <string name="new_badge" translatable="true">جدید</string>
+  <string name="gemma4_intro_part_1" translatable="true">قدرت مدل‌های هوش مصنوعی روی دستگاه را کشف کنید از </string>
+  <string name="gemma4_intro_part_2" translatable="true">، با تمرکز بر </string>
+  <string name="litert_community_label" translatable="true">جامعه LiteRT</string>
+  <string name="gemma4_label" translatable="false">Gemma 4</string>
+
+  <!-- Accessibility content descriptions. -->
+  <string name="cd_resume_download" translatable="true">ادامه دانلود</string>
+  <string name="cd_discard_partial_download" translatable="true">حذف دانلود ناتمام</string>
+  <string name="cd_download_paused_icon" translatable="true">دانلود متوقف شد</string>
+  <string name="cd_clear_search_button" translatable="true">پاک کردن جستجو</string>
+  <string name="cd_add_icon" translatable="true">افزودن</string>
+  <string name="cd_import_model_button" translatable="true">وارد کردن مدل</string>
+  <string name="cd_import_model_from_hugging_face" translatable="true">وارد کردن مدل از Hugging Face</string>
+  <string name="cd_import_model_from_local_file_button" translatable="true">وارد کردن مدل از فایل محلی</string>
+  <string name="cd_hf_import_from_url_button" translatable="true">وارد کردن از نشانی Hugging Face</string>
+  <string name="cd_task_card" translatable="true">وظیفهٔ %1$s با %2$d مدل</string>
+  <string name="cd_error" translatable="true">خطا</string>
+  <string name="cd_navigate_back_icon" translatable="true">بازگشت</string>
+  <string name="cd_app_settings_icon" translatable="true">تنظیمات</string>
+  <string name="cd_done_icon" translatable="true">انجام شد</string>
+  <string name="cd_collapse_icon" translatable="true">جمع کردن</string>
+  <string name="cd_expand_icon" translatable="true">باز کردن</string>
+  <string name="cd_stop_icon" translatable="true">توقف</string>
+  <string name="cd_delete_icon" translatable="true">حذف</string>
+  <string name="cd_close_icon" translatable="true">بستن</string>
+  <string name="cd_selected_icon" translatable="true">انتخاب‌شده</string>
+  <string name="cd_model_settings_icon" translatable="true">تنظیمات مدل</string>
+  <string name="cd_reset_session_icon" translatable="true">بازنشانی نشست</string>
+  <string name="cd_change_model" translatable="true">مدل کنونی %1$s است. برای تغییر مدل ضربه بزنید.</string>
+  <string name="cd_close_image_viewer_icon" translatable="true">بستن نمایشگر تصویر</string>
+  <string name="cd_copy_to_clipboard_icon" translatable="true">رونوشت در کلیپ‌بورد</string>
+  <string name="cd_prompt_input_text_field" translatable="true">ورودی درخواست</string>
+  <string name="cd_slash_skill_suggestions" translatable="true">مهارت‌های منطبق</string>
+  <string name="cd_send_prompt_icon" translatable="true">ارسال درخواست</string>
+  <string name="cd_model_response_text" translatable="true">متن پاسخ مدل</string>
+  <string name="cd_clear_input_history_icon" translatable="true">پاک کردن تاریخچه ورودی</string>
+  <string name="cd_delete_input_history_entry_icon" translatable="true">حذف این ورودی از تاریخچه</string>
+  <string name="cd_content_input_field" translatable="true">ورودی محتوا</string>
+  <string name="cd_add_example_prompt_icon" translatable="true">افزودن درخواست نمونه</string>
+  <string name="cd_image_thumbnail" translatable="true">تصویر بندانگشتی</string>
+  <string name="cd_user_image" translatable="true">تصویر کاربر %1$d</string>
+  <string name="cd_user_image_in_group" translatable="true">تصویر کاربر %1$d از %2$d</string>
+  <string name="cd_pdf_page" translatable="true">صفحهٔ %1$d از %2$d</string>
+  <string name="cd_file_viewer_show_text" translatable="true">نمایش متن استخراج‌شده</string>
+  <string name="cd_file_viewer_show_pages" translatable="true">نمایش صفحات PDF</string>
+  <string name="cd_add_content_icon" translatable="true">افزودن محتوا</string>
+  <string name="cd_camera_shutter_icon" translatable="true">شاتر دوربین</string>
+  <string name="cd_toggle_front_back_camera_icon" translatable="true">تغبین دوربین جلو/پشت</string>
+  <string name="cd_pick_file" translatable="true">انتخاب فایل</string>
+  <string name="cd_play_audio_icon" translatable="true">پخش صدا</string>
+  <string name="cd_stop_playback_icon" translatable="true">توقف پخش</string>
+  <string name="cd_send_audio_clip_icon" translatable="true">ارسال کلیپ صوتی</string>
+  <string name="cd_start_recording" translatable="true">شروع ضبط</string>
+  <string name="cd_downloaded_icon" translatable="true">دانلود شده</string>
+  <string name="cd_not_downloaded_icon" translatable="true">دانلود نشده</string>
+  <string name="cd_downloading_icon" translatable="true">در حال دانلود</string>
+  <string name="cd_download_failed_icon" translatable="true">دانلود ناموفق بود</string>
+  <string name="cd_unavailable_icon" translatable="true">غیرقابل دسترس</string>
+  <string name="cd_chat_panel" translatable="true">پنل گفتگو</string>
+  <string name="cd_switch_to_keyboard" translatable="true">تغییر به صفحه‌کلید</string>
+  <string name="cd_switch_to_voice" translatable="true">تغییر به ورودی صوتی</string>
+  <string name="cd_show_history" translatable="true">نمایش تاریخچه</string>
+  <string name="cd_more_options" translatable="true">گزینه‌های بیشتر</string>
+  <string name="cd_help" translatable="true">راهنما</string>
+  <string name="cd_menu" translatable="true">منو</string>
+  <string name="cd_scroll_to_bottom" translatable="true">رفتن به انتها</string>
+  <string name="cd_chat_history" translatable="true">تاریخچه گفتگو</string>
+  <string name="cd_expanded" translatable="true">باز شده</string>
+  <string name="cd_collapsed" translatable="true">جمع شده</string>
+  <string name="cd_progress_panel_in_progress" translatable="true">در حال اجرا</string>
+  <string name="cd_progress_panel_completed" translatable="true">تکمیل شد</string>
+  <string name="cd_progress_panel_failed" translatable="true">ناموفق بود</string>
+  <string name="cd_progress_panel_cancelled" translatable="true">لغو شد</string>
+  <string name="cd_mic_muted" translatable="true">میکروفون قطع است</string>
+  <string name="cd_mic_active" translatable="true">میکروفون فعال است</string>
+  <string name="cd_view_run_history" translatable="true">مشاهده تاریخچه اجرا</string>
+  <string name="cd_aggregation_dropdown" translatable="true">روش تجمیع: %1$s</string>
+  <string name="cd_download_progress" translatable="true">%1$d%% دانلود شد</string>
+  <string name="cd_download_completed" translatable="true">دانلود تکمیل شد</string>
+  <string name="cd_zoom_in" translatable="true">بزرگ‌نمایی</string>
+  <string name="cd_zoom_out" translatable="true">کوچک‌نمایی</string>
+  <string name="cd_toggle_live_metrics" translatable="true">فعال/غیرفعال کردن متریک زنده</string>
+  <string name="cd_live_metrics_info" translatable="true">دربارهٔ متریک زنده</string>
+  <string name="cd_model_selection_section_info" translatable="true">دربارهٔ %1$s</string>
+  <string name="cd_save_icon" translatable="true">ذخیره</string>
+  <string name="cd_share" translatable="true">هم‌رسانی</string>
+  <string name="cd_undo" translatable="true">واگرد</string>
+  <string name="cd_redo" translatable="true">ازنو</string>
+
+  <!-- TTS / ASR content descriptions. -->
+  <string name="cd_tts_preview_voice" translatable="true">پیش‌نمایش صدای %1$s</string>
+  <string name="cd_tts_stop_preview_voice" translatable="true">توقف پیش‌نمایش صدای %1$s</string>
+  <string name="cd_tts_default_for_read_aloud_info" translatable="true">دربارهٔ پیش‌فرض خواندن</string>
+  <string name="cd_asr_default_for_speech_input_info" translatable="true">دربارهٔ پیش‌فرض ورودی صوتی</string>
+  <string name="cd_supported_languages_info" translatable="true">دربارهٔ زبان‌های پشتیبانی‌شده</string>
+  <string name="cd_language_pack_download" translatable="true">دانلود %1$s</string>
+  <string name="cd_language_pack_retry" translatable="true">تلاش دوباره برای %1$s</string>
+  <string name="cd_language_pack_retry_download" translatable="true">تلاش دوباره برای دانلود %1$s</string>
+
+  <!-- About / model update and other generic strings. -->
+  <string name="about_this_update" translatable="true">دربارهٔ این به‌روزرسانی</string>
+
+  <!-- LocalJarvis: accelerator / backend labels shown in the model config sheet. -->
+  <string name="config_label_accelerator" translatable="true">شتاب‌دهنده</string>
+  <string name="config_label_vision_accelerator" translatable="true">شتاب‌دهنده بینایی</string>
+  <string name="accelerator_cpu" translatable="true">پردازنده (CPU)</string>
+  <string name="accelerator_gpu" translatable="true">گرافیک (GPU)</string>
+  <string name="accelerator_npu" translatable="true">NPU</string>
+  <string name="accelerator_tpu" translatable="true">TPU</string>
+  <string name="jarvis_gpu_warning" translatable="true">هشدار: مدل‌های GPU (فایل‌هایی که -gpu در نام دارند) با موتور LiteRT-LM فعلی سازگار نیستند. لطفاً از نسخه CPU استفاده کنید.</string>
+
+  <!-- LocalJarvis: Persian system prompt reminder shown briefly on first chat open. -->
+  <string name="jarvis_persian_prompt_notice" translatable="true">LocalJarvis به‌صورت پیش‌فرض به فارسی پاسخ می‌دهد. می‌توانید این رفتار را در تنظیمات تغییر دهید.</string>
 </resources>

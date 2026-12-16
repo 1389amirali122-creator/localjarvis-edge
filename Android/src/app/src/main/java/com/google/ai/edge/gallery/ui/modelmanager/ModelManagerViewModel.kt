@@ -2185,6 +2185,19 @@ constructor(
           info = info,
           origin = ImportOrigin(source = OssModelImportLogger.Source.LOCAL_FILE),
         )
+        // LocalJarvis: auto-select the freshly imported model for chat. The user imported it
+        // because they want to use it now, so we mirror the selection state the model
+        // selection screen would otherwise require them to click through. We look the model
+        // up by the storage file name (the `Model.name` we register in
+        // `createModelFromImportedModelInfo`) so the same `Model` instance is selected, and
+        // the chat task picks it up via `uiState.selectedModel`.
+        val chatTask =
+          uiState.value.tasks.firstOrNull { it.id == BuiltInTaskId.LLM_CHAT }
+        val registeredModel =
+          chatTask?.models?.firstOrNull { it.name == prepared.fileName }
+        if (registeredModel != null) {
+          selectModel(registeredModel)
+        }
         onResult(info, null)
       } catch (e: CancellationException) {
         throw e
@@ -3230,8 +3243,10 @@ private fun getAllowlistUrl(version: String): String {
  * Returns the current accelerator for the given model.
  *
  * If the model does not have a current accelerator, returns the default accelerator for the model's
- * backend spec, and if that is not available, returns GPU.
+ * backend spec, and if that is not available, returns CPU. LocalJarvis defaults to CPU because GPU
+ * builds of LiteRT-LM `.litertlm` files (e.g. `gemma-4-E2B-it-gpu.litertlm`) ship without a
+ * `tf_lite_prefill_decode` section and fail to initialize.
  */
 private fun getModelCurrentAccelerator(model: Model): Accelerator {
-  return model.currentAccelerator ?: Accelerator.GPU
+  return model.currentAccelerator ?: Accelerator.CPU
 }

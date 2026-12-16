@@ -23,6 +23,7 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -61,8 +62,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ListAlt
 import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -174,7 +177,40 @@ fun HomeScreen(
   val context = LocalContext.current
   val isDevBuild = context.packageName.endsWith(".dev")
 
-  val tasks = uiState.tasks
+  // LocalJarvis: the upstream home screen shows every built-in task (Chat, Prompt Lab, Ask
+  // Image, Audio Scribe, Tiny Garden, Agent Skills, Mobile Actions, Decision Lab, Smart
+  // Album, Video Moment Finder, XR Language Teacher). The user only wants the chat
+  // experience, so we collapse the task list to just the LLM Chat task. The other tasks
+  // remain registered in the model manager (so deep links and the model manager route can
+  // still open them), but no task card is rendered for them on the home screen.
+  val tasks = remember(uiState.tasks) {
+    uiState.tasks.filter { it.id == com.google.ai.edge.gallery.data.BuiltInTaskId.LLM_CHAT }
+  }
+
+  // LocalJarvis: SAF file picker for importing a custom .litertlm / .gguf model. The picked
+  // URI is forwarded to [ModelManagerViewModel.importCustomModelFile], which copies the
+  // file into the app's imports/ directory, registers it as an imported model, and (via
+  // the auto-select logic in that method) makes it the currently selected chat model so
+  // the user can start chatting immediately.
+  val importModelLauncher =
+    rememberLauncherForActivityResult(
+      ActivityResultContracts.OpenDocument()
+    ) { uri: android.net.Uri? ->
+      if (uri != null) {
+        scope.launch {
+          modelManagerViewModel.importCustomModelFile(
+            uri = uri,
+            onResult = { info, error ->
+              if (info != null) {
+                Log.d(TAG, "Imported custom model: ${info.fileName}")
+              } else {
+                Log.w(TAG, "Custom model import failed: $error")
+              }
+            },
+          )
+        }
+      }
+    }
 
   val categoryMap: Map<String, CategoryInfo> =
     remember(tasks) { tasks.associateBy { it.category.id }.mapValues { it.value.category } }
@@ -304,16 +340,17 @@ fun HomeScreen(
                     ),
                 )
                 Spacer(modifier = Modifier.width(16.dp))
+                // LocalJarvis: the upstream "Models" drawer item navigated to the global
+                // model manager (Hugging Face browsing + download UI). The user only wants
+                // to import their own models, so the item now opens the Storage Access
+                // Framework file picker for .litertlm / .gguf files instead.
                 SquareDrawerItem(
-                  label = stringResource(R.string.drawer_models_label),
-                  description = stringResource(R.string.drawer_models_description),
-                  icon = Icons.AutoMirrored.Rounded.ListAlt,
+                  label = stringResource(R.string.jarvis_import_model_button),
+                  description = stringResource(R.string.jarvis_import_model_hint),
+                  icon = Icons.Rounded.Link,
                   onClick = {
                     scope.launch { drawerState.close() }
-                    scope.launch {
-                      delay(50)
-                      onModelsClicked()
-                    }
+                    importModelLauncher.launch(arrayOf("*/*"))
                   },
                   modifier = Modifier.weight(1f),
                   iconBrush =
@@ -426,6 +463,15 @@ fun HomeScreen(
                 ) {
                   AppTitle(enableAnimation = enableAnimation)
                   IntroText(enableAnimation = enableAnimation)
+                  // LocalJarvis: prominent "Import model" button. Surfaces the SAF file
+                  // picker directly on the home screen so the user does not need to open
+                  // the drawer to bring in their own .litertlm / .gguf model.
+                  ImportModelButton(
+                    enableAnimation = enableAnimation,
+                    onClick = {
+                      importModelLauncher.launch(arrayOf("*/*"))
+                    },
+                  )
                   when {
                     featuredDecisionLabTask != null -> {
                       val titleRes = R.string.explore_latest_demo_title
@@ -541,8 +587,10 @@ fun HomeScreen(
 
 @Composable
 private fun AppTitle(enableAnimation: Boolean) {
-  val text1 = "Google"
-  val text2 = "AI Edge Gallery"
+  // LocalJarvis: home-screen title uses the two-word brand name with the Jarvis cyan tint
+  // applied to the second word, mirroring the gradient logo drawable.
+  val text1 = stringResource(R.string.app_name_first_part)
+  val text2 = stringResource(R.string.app_name_second_part)
   val annotatedText = buildAnnotatedString {
     withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.onSurface)) { append(text1) }
     append(" ")
@@ -562,6 +610,72 @@ private fun AppTitle(enableAnimation: Boolean) {
       },
     extraTextPadding = 0.dp,
   )
+}
+
+/**
+ * LocalJarvis: a prominent full-width button that opens the Storage Access Framework file
+ * picker so the user can import their own .litertlm / .gguf model. Lives on the home screen
+ * next to the app title so the call-to-action is the first thing the user sees, and is also
+ * reachable from the drawer's "Import model" item.
+ */
+@Composable
+private fun ImportModelButton(enableAnimation: Boolean, onClick: () -> Unit) {
+  val context = LocalContext.current
+  val progress =
+    if (!enableAnimation) {
+      1f
+    } else {
+      rememberDelayedAnimationProgress(
+        initialDelay = TITLE_SECOND_LINE_ANIMATION_START,
+        animationDurationMs = CONTENT_COMPOSABLES_ANIMATION_DURATION,
+        animationLabel = "import model button animation",
+      )
+    }
+  Row(
+    modifier =
+      Modifier.padding(top = 8.dp)
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(16.dp))
+        .background(
+          Brush.horizontalGradient(
+            colors =
+              listOf(
+                MaterialTheme.colorScheme.primary,
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.75f),
+              )
+          )
+        )
+        .clickable(onClick = onClick)
+        .semantics(mergeDescendants = true) {
+          contentDescription = context.getString(R.string.jarvis_import_model_button)
+          role = Role.Button
+        }
+        .padding(horizontal = 20.dp, vertical = 14.dp)
+        .graphicsLayer {
+          alpha = progress
+          translationY = (CONTENT_COMPOSABLES_OFFSET_Y.dp * (1 - progress)).toPx()
+        },
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    Icon(
+      imageVector = Icons.Rounded.Upload,
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.onPrimary,
+    )
+    Column(modifier = Modifier.weight(1f)) {
+      Text(
+        text = stringResource(R.string.jarvis_import_model_button),
+        color = MaterialTheme.colorScheme.onPrimary,
+        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+      )
+      Text(
+        text = stringResource(R.string.jarvis_import_model_hint),
+        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
+        style = MaterialTheme.typography.bodySmall,
+      )
+    }
+  }
 }
 
 @Composable

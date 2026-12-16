@@ -76,10 +76,13 @@ object SystemPromptHelper {
    * Returns the user-defined custom prompt from the [SystemPromptRepository] if available;
    * otherwise, falls back to the task's default system prompt.
    *
-   * For the built-in LLM chat task, the LocalJarvis Persian system prompt is prepended to the
-   * task's default system prompt so the assistant stays Persian-speaking by default. If the user
-   * has saved a custom prompt, that custom prompt is used verbatim (still prepended with the
-   * LocalJarvis Persian instructions) so the personality is preserved.
+   * For the built-in LLM chat task (and the other LLM-driven tasks: Prompt Lab, Agent Skills,
+   * Ask Image, Audio Scribe), the LocalJarvis Persian system prompt is prepended to the
+   * effective prompt so the assistant stays Persian-speaking by default. The Persian preamble
+   * instructs the model to reply in Persian, to keep answers short, and to identify itself as
+   * LocalJarvis; it is added whether the rest of the prompt comes from the user's custom
+   * override or from the task's built-in default. If the user's custom prompt already starts
+   * with the Persian preamble (e.g. saved from a previous session), it is not added twice.
    *
    * @param repo The optional [SystemPromptRepository] for custom overrides. If null, returns the
    *   default.
@@ -87,8 +90,31 @@ object SystemPromptHelper {
    * @return A [String] representing the effective system prompt instructions.
    */
   suspend fun getEffectiveSystemPrompt(repo: SystemPromptRepository?, task: Task): String {
-    if (repo == null) return task.defaultSystemPrompt
-    val customPrompt = repo.getCustomSystemPrompt(task.id).firstOrNull()
-    return customPrompt ?: task.defaultSystemPrompt
+    val basePrompt =
+      if (repo == null) {
+        task.defaultSystemPrompt
+      } else {
+        val customPrompt = repo.getCustomSystemPrompt(task.id).firstOrNull()
+        customPrompt ?: task.defaultSystemPrompt
+      }
+    return prependPersianPreambleIfNeeded(task = task, basePrompt = basePrompt)
+  }
+
+  /**
+   * Prepends [JARVIS_PERSIAN_SYSTEM_PROMPT] to [basePrompt] when [task] is an LLM-driven task
+   * (chat, prompt lab, agent skills, ask image, audio scribe) and [basePrompt] does not already
+   * start with the preamble.
+   */
+  private fun prependPersianPreambleIfNeeded(task: Task, basePrompt: String): String {
+    val isLlmTask =
+      task.id == com.google.ai.edge.gallery.data.BuiltInTaskId.LLM_CHAT ||
+        task.id == com.google.ai.edge.gallery.data.BuiltInTaskId.LLM_PROMPT_LAB ||
+        task.id == com.google.ai.edge.gallery.data.BuiltInTaskId.LLM_AGENT_CHAT ||
+        task.id == com.google.ai.edge.gallery.data.BuiltInTaskId.LLM_ASK_IMAGE ||
+        task.id == com.google.ai.edge.gallery.data.BuiltInTaskId.LLM_ASK_AUDIO ||
+        task.id == com.google.ai.edge.gallery.data.BuiltInTaskId.LLM_TEST
+    if (!isLlmTask) return basePrompt
+    if (basePrompt.startsWith(JARVIS_PERSIAN_SYSTEM_PROMPT)) return basePrompt
+    return "$JARVIS_PERSIAN_SYSTEM_PROMPT\n\n$basePrompt"
   }
 }

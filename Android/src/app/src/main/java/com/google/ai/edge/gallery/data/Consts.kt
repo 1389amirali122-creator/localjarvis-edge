@@ -66,8 +66,28 @@ const val DEFAULT_TOPK = 64
 const val DEFAULT_TOPP = 0.95f
 const val DEFAULT_TEMPERATURE = 1.0f
 const val DEFAULT_MAX_OUTPUT_TOKEN = 1024
-val DEFAULT_ACCELERATORS: List<Accelerator> = listOf(Accelerator.GPU)
-val DEFAULT_VISION_ACCELERATOR: Accelerator = Accelerator.GPU
+// LocalJarvis: default to CPU. GPU variants of LiteRT-LM models (files whose name ends in
+// `-gpu.litertlm`) ship without a `tf_lite_prefill_decode` section, so initializing them with
+// `Backend.GPU()` fails with "TF_LITE_PREFILL_DECODE not found". Defaulting every model to CPU
+// both avoids that error for shipped allowlist models (whose `accelerators` field lists GPU
+// first) and for imported models that come in with no accelerator preference. Users who
+// explicitly switch a model to GPU in its config sheet still get the GPU backend, but the
+// engine loader in `LlmChatModelHelper` recognizes the `-gpu` file name and surfaces a
+// Persian warning instead of crashing.
+val DEFAULT_ACCELERATORS: List<Accelerator> = listOf(Accelerator.CPU)
+val DEFAULT_VISION_ACCELERATOR: Accelerator = Accelerator.CPU
+
+// LocalJarvis: substring that marks a LiteRT-LM model file as the GPU-only build (for example
+// `gemma-4-E2B-it-gpu.litertlm`). Used by the model allowlist filter and by the LiteRT-LM
+// engine loader to detect files that lack the `tf_lite_prefill_decode` section.
+const val GPU_MODEL_FILE_MARKER = "-gpu"
+
+// LocalJarvis: Persian error message shown when a model fails to load because it is a GPU-only
+// LiteRT-LM build missing the `tf_lite_prefill_decode` section, or when a required model
+// resource is not found. Kept in code rather than strings.xml so the runtime can match
+// against the original (English) error text returned by the LiteRT-LM native library.
+const val LITERT_LM_GPU_MODEL_ERROR_FA =
+  "این مدل با نسخه فعلی LiteRT-LM سازگار نیست. لطفاً از نسخه CPU مدل استفاده کنید (بدون -gpu در نام فایل)."
 
 // LiteRT LM Engine constants.
 const val THOUGHT_CHANNEL = "thought"

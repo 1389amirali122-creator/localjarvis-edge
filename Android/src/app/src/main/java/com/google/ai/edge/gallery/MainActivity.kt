@@ -18,6 +18,7 @@ package com.google.ai.edge.gallery
 
 import android.animation.ObjectAnimator
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -59,6 +60,7 @@ import com.google.ai.edge.litertlm.ExperimentalApi
 import com.google.ai.edge.litertlm.ExperimentalFlags
 import com.google.firebase.analytics.FirebaseAnalytics
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.Locale
 import java.util.concurrent.CopyOnWriteArraySet
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -79,11 +81,44 @@ class MainActivity : ComponentActivity(), VirtualDevicePermissionsHost {
     permissionsResultListeners.remove(listener)
   }
 
+  /**
+   * LocalJarvis: forces the Persian (fa) locale and a right-to-left layout direction on the
+   * activity's resources and configuration, so every Compose subtree, system dialog, and native
+   * widget picks up the Persian translations even on devices whose system language is left to
+   * right.
+   *
+   * Wrapping `Configuration` and applying via `createConfigurationContext` would also work, but
+   * updating `resources.configuration` in place before `setContent` is simpler and survives the
+   * activity's recreation lifecycle because we re-apply it in `onCreate` and
+   * `onConfigurationChanged`.
+   */
+  private fun applyPersianLocaleAndRtl() {
+    val faLocale = Locale("fa")
+    Locale.setDefault(faLocale)
+    val config = resources.configuration
+    config.setLocale(faLocale)
+    config.setLayoutDirection(faLocale)
+    @Suppress("DEPRECATION")
+    resources.updateConfiguration(config, resources.displayMetrics)
+  }
+
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    applyPersianLocaleAndRtl()
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     // We intentionally pass null to discard the saved instance state bundle.
     // This prevents Jetpack Compose from automatically restoring the previous screen
     // and forces the app to start cleanly on the Home Screen after an OS kill.
     super.onCreate(null)
+
+    // LocalJarvis: apply the Persian locale + RTL direction before any Compose code reads
+    // resources, so stringResource(R.string.xxx) resolves to the values-fa translations and
+    // the layout direction is right-to-left for every subtree. Re-applied in
+    // onConfigurationChanged so the locale survives configuration changes (rotation, dark
+    // mode toggles, system language changes).
+    applyPersianLocaleAndRtl()
 
     // Debug: Dump all intent extras to see what FCM unloads
     intent.extras?.let { extras ->

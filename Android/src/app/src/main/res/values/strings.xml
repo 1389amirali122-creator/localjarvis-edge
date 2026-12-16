@@ -2348,4 +2348,13 @@
   <string name="jarvis_import_custom_model" translatable="true" description="Button label to import a custom .litertlm or .gguf model file from device storage. [CHAR_LIMIT=30]">Import custom model</string>
   <string name="jarvis_vosk_model_path" translatable="true" description="Settings label for the folder that contains the Vosk Persian acoustic model. [CHAR_LIMIT=40]">Vosk model folder</string>
   <string name="jarvis_vosk_model_path_not_set" translatable="true" description="Hint shown when no Vosk model folder has been selected. [CHAR_LIMIT=60]">Not set — tap to pick the folder containing the Persian Vosk model</string>
+
+  <!-- LocalJarvis: home-screen drawer / button copy used by the import-model entry points.
+       Persian translations live in values-fa/strings.xml. -->
+  <string name="jarvis_import_model_button" translatable="true" description="Short label for the import-model entry point (drawer item and prominent home-screen button). [CHAR_LIMIT=18]">Import model</string>
+  <string name="jarvis_import_model_hint" translatable="true" description="One-line hint shown under the import-model button explaining what file types are accepted. [CHAR_LIMIT=60]">Pick a .litertlm or .gguf file from your device</string>
+  <string name="jarvis_no_model_yet" translatable="true" description="Empty-state title shown when no model has been imported yet. [CHAR_LIMIT=40]">No model imported yet</string>
+  <string name="jarvis_no_model_yet_content" translatable="true" description="Empty-state body explaining that the user should import a CPU LiteRT-LM model. [CHAR_LIMIT=120]">To get started, import a LiteRT-LM model (.litertlm). CPU variants (without -gpu in the file name) load correctly.</string>
+  <string name="jarvis_gpu_warning" translatable="true" description="Warning shown when the user picks the GPU build of a LiteRT-LM model. [CHAR_LIMIT=120]">Warning: GPU models (files with -gpu in the name) are incompatible with the current LiteRT-LM engine. Please use the CPU variant.</string>
+  <string name="jarvis_persian_prompt_notice" translatable="true" description="Brief notice shown on first chat open reminding the user that LocalJarvis replies in Persian by default. [CHAR_LIMIT=90]">LocalJarvis replies in Persian by default. You can change this in settings.</string>
 </resources>

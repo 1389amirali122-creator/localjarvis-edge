@@ -17,16 +17,30 @@
 package com.google.ai.edge.gallery
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.google.ai.edge.gallery.ui.modelmanager.ModelManagerViewModel
 import com.google.ai.edge.gallery.ui.navigation.GalleryNavHost
 
-/** Top level composable representing the main screen of the application. */
+/**
+ * Top level composable representing the main screen of the application.
+ *
+ * LocalJarvis: forces a right-to-left [LayoutDirection] for the entire tree so the Persian UI is
+ * mirrored regardless of the system locale. Persian (Farsi) is a right-to-left script, and even
+ * when the app's resources resolve to `values-fa`, Compose still inherits the layout direction
+ * from the platform configuration on devices whose system language is LTR. Forcing RTL here
+ * guarantees chat bubbles, the drawer, the top app bar, and the chat input all flow the way a
+ * Persian speaker expects.
+ */
 @Composable
 fun GalleryApp(
   navController: NavHostController = rememberNavController(),
   modelManagerViewModel: ModelManagerViewModel,
 ) {
-  GalleryNavHost(navController = navController, modelManagerViewModel = modelManagerViewModel)
+  CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+    GalleryNavHost(navController = navController, modelManagerViewModel = modelManagerViewModel)
+  }
 }

@@ -159,6 +159,25 @@ data class AllowedModel(
       return null
     }
 
+    // LocalJarvis: hide GPU-only LiteRT-LM model files. Their `.litertlm` payload is built
+    // without a `tf_lite_prefill_decode` section, so the LiteRT-LM engine fails to initialize
+    // with "TF_LITE_PREFILL_DECODE not found" as soon as the user picks one. The CPU variant
+    // (e.g. `gemma-4-E2B-it.litertlm` instead of `gemma-4-E2B-it-gpu.litertlm`) loads fine.
+    // We drop the entry before converting it to a [Model] so it never shows up in any task
+    // list, the global model manager, or the import dialogs.
+    if (
+      resolvedRuntime == RuntimeType.LITERT_LM &&
+        (modelFile.contains(GPU_MODEL_FILE_MARKER, ignoreCase = true) ||
+          name.contains(GPU_MODEL_FILE_MARKER, ignoreCase = true))
+    ) {
+      Log.i(
+        TAG,
+        "Ignoring LiteRT-LM GPU-only model variant '$name' (file='$modelFile'). " +
+          "LocalJarvis ships only the CPU variant to avoid the TF_LITE_PREFILL_DECODE error.",
+      )
+      return null
+    }
+
     // Construct HF download url. `modelFile` may be a path relative to the repo root (e.g.
     // "subfolder/model.litertlm"): the full path is used in the download url, while only the base
     // file name is used for the file stored on device.
@@ -216,12 +235,35 @@ data class AllowedModel(
       if (isPixel10() && isLlmModel) {
         parsedAccelerators.remove(Accelerator.GPU)
       }
+      // LocalJarvis: for LiteRT-LM LLM models, always force CPU as the default (first)
+      // accelerator. The allowlist commonly lists `"accelerators": "gpu,cpu"`, which would
+      // otherwise make `BackendSpec.defaultAccelerator` resolve to GPU and the engine would
+      // try to initialize against the GPU build of the model. CPU variants of the LiteRT-LM
+      // `.litertlm` files ship with the `tf_lite_prefill_decode` section that the runtime
+      // requires, so CPU is the safe default. GPU stays in the list so the user can still
+      // explicitly switch to it from the model's config sheet — only the default ordering
+      // is changed here.
+      if (resolvedRuntime == RuntimeType.LITERT_LM && isLlmModel) {
+        if (Accelerator.CPU !in parsedAccelerators) {
+          parsedAccelerators.add(0, Accelerator.CPU)
+        } else if (parsedAccelerators.first() != Accelerator.CPU) {
+          parsedAccelerators.remove(Accelerator.CPU)
+          parsedAccelerators.add(0, Accelerator.CPU)
+        }
+      }
       if (parsedAccelerators.isNotEmpty()) {
         accelerators = parsedAccelerators
       }
     }
 
-    Accelerator.fromLabel(defaultConfig?.visionAccelerator)?.let { visionAccelerator = it }
+    // LocalJarvis: vision accelerator for LiteRT-LM LLM models must be CPU for the same
+    // reason as the default accelerator — the GPU vision encoder is missing from the CPU
+    // model file and would fail to initialize.
+    if (resolvedRuntime == RuntimeType.LITERT_LM && isLlmModel) {
+      visionAccelerator = Accelerator.CPU
+    } else {
+      Accelerator.fromLabel(defaultConfig?.visionAccelerator)?.let { visionAccelerator = it }
+    }
     val audioAccelerator = Accelerator.fromLabel(defaultConfig?.audioAccelerator)
 
     if (isLlmModel) {

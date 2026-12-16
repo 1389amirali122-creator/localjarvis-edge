@@ -17,7 +17,6 @@
 package com.google.ai.edge.gallery.ui.theme
 
 import android.app.Activity
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -346,9 +345,12 @@ fun StatusBarColorController(useDarkTheme: Boolean) {
 @Composable
 fun GalleryTheme(content: @Composable () -> Unit) {
   val themeOverride = ThemeSettings.themeOverride
-  val darkTheme: Boolean =
-    (isSystemInDarkTheme() || themeOverride.value == Theme.THEME_DARK) &&
-      themeOverride.value != Theme.THEME_LIGHT
+  // LocalJarvis: the brand palette (cyan #37DCF2 on dark navy #0F1A2E) is a dark theme by
+  // design — the cyan accents only read well against the navy surfaces, and the upstream
+  // light scheme uses a different blue palette that breaks the LocalJarvis look. We
+  // therefore force the dark color scheme unless the user has explicitly chosen
+  // `Theme.THEME_LIGHT` in the settings dialog (which is only useful for screenshots).
+  val darkTheme: Boolean = themeOverride.value != Theme.THEME_LIGHT
   val view = LocalView.current
 
   StatusBarColorController(useDarkTheme = darkTheme)

@@ -30,6 +30,8 @@ import com.google.ai.edge.gallery.data.DEFAULT_MAX_TOKEN
 import com.google.ai.edge.gallery.data.DEFAULT_TEMPERATURE
 import com.google.ai.edge.gallery.data.DEFAULT_TOPK
 import com.google.ai.edge.gallery.data.DEFAULT_TOPP
+import com.google.ai.edge.gallery.data.GPU_MODEL_FILE_MARKER
+import com.google.ai.edge.gallery.data.LITERT_LM_GPU_MODEL_ERROR_FA
 import com.google.ai.edge.gallery.data.Model
 import com.google.ai.edge.gallery.data.ModelCapability
 import com.google.ai.edge.gallery.data.THOUGHT_CHANNEL
@@ -208,12 +210,20 @@ object LlmChatModelHelper : LlmModelHelper {
         Accelerator.GPU -> Backend.GPU()
         Accelerator.NPU -> Backend.NPU(nativeLibraryDir = context.applicationInfo.nativeLibraryDir)
         Accelerator.TPU -> Backend.NPU(nativeLibraryDir = context.applicationInfo.nativeLibraryDir)
-        else -> Backend.GPU()
+        else -> Backend.CPU()
       }
     val shouldEnableImage = supportImage
     val shouldEnableAudio = supportAudio
+    // LocalJarvis: default to CPU whenever the user has not picked an accelerator. The
+    // LiteRT-LM `.litertlm` files shipped via the model allowlist are the CPU builds; their
+    // `-gpu` siblings ship without a `tf_lite_prefill_decode` section and fail to initialize
+    // under `Backend.GPU()` (and frequently under `Backend.CPU()` too, because the GPU
+    // payload is laid out for GPU tensors). Defaulting to CPU here mirrors
+    // `DEFAULT_ACCELERATORS = listOf(Accelerator.CPU)` and `BackendSpec.defaultAccelerator`
+    // for imported models whose config sheet left the accelerator unset.
+    val resolvedAccelerator = model.currentAccelerator ?: Accelerator.CPU
     val preferredBackend =
-      when (model.currentAccelerator ?: Accelerator.GPU) {
+      when (resolvedAccelerator) {
         Accelerator.CPU -> Backend.CPU()
         Accelerator.GPU -> Backend.GPU()
         Accelerator.NPU -> Backend.NPU(nativeLibraryDir = context.applicationInfo.nativeLibraryDir)
@@ -297,7 +307,35 @@ object LlmChatModelHelper : LlmModelHelper {
         )
       )
     } catch (e: Exception) {
-      val errorMsg = cleanUpMediapipeTaskErrorMessage(e.message ?: "Unknown error")
+      // LocalJarvis: detect the "TF_LITE_PREFILL_DECODE not found" / "NOT_FOUND" error that the
+      // LiteRT-LM native runtime raises when the user picked a GPU-only `.litertlm` build
+      // (e.g. `gemma-4-E2B-it-gpu.litertlm`). The CPU variant (`gemma-4-E2B-it.litertlm`)
+      // ships the prefill/decode section the runtime needs, so we surface a Persian hint
+      // telling the user to import the CPU build instead. We also pre-empt the engine call
+      // entirely when the file name itself advertises the GPU variant, because even CPU
+      // initialization of a GPU-built payload fails in ways the native code does not phrase
+      // as a "prefill/decode" error.
+      val rawMessage = e.message ?: ""
+      val modelFileName = model.downloadInfo.downloadFileName.lowercase()
+      val isGpuModelFile =
+        modelFileName.contains(GPU_MODEL_FILE_MARKER) ||
+          model.name.lowercase().contains(GPU_MODEL_FILE_MARKER)
+      val looksLikePrefillDecodeError =
+        rawMessage.contains("TF_LITE_PREFILL_DECODE", ignoreCase = true) ||
+          rawMessage.contains("prefill_decode", ignoreCase = true) ||
+          rawMessage.contains("NOT_FOUND", ignoreCase = true) ||
+          rawMessage.contains("not found", ignoreCase = true)
+      val errorMsg =
+        if (isGpuModelFile || looksLikePrefillDecodeError) {
+          Log.w(
+            TAG,
+            "Model '${model.name}' failed to initialize (GPU-only file or missing " +
+              "tf_lite_prefill_decode section). Returning Persian guidance.",
+          )
+          LITERT_LM_GPU_MODEL_ERROR_FA
+        } else {
+          cleanUpMediapipeTaskErrorMessage(rawMessage.ifEmpty { "Unknown error" })
+        }
       model.markInitializationFailed(errorMsg)
       metricsTracker.onModelInitialized()
       return errorMsg
@@ -400,7 +438,7 @@ object LlmChatModelHelper : LlmModelHelper {
     val topP = model.getFloatConfigValue(key = ConfigKeys.TOPP, defaultValue = DEFAULT_TOPP)
     val temperature =
       model.getFloatConfigValue(key = ConfigKeys.TEMPERATURE, defaultValue = DEFAULT_TEMPERATURE)
-    val accelerator = model.currentAccelerator ?: Accelerator.GPU
+    val accelerator = model.currentAccelerator ?: Accelerator.CPU
     val samplerConfig =
       if (accelerator == Accelerator.NPU || accelerator == Accelerator.TPU) {
         null
@@ -532,7 +570,7 @@ object LlmChatModelHelper : LlmModelHelper {
     val isEphemeral = extraContext[EXTRA_CONTEXT_EPHEMERAL_INFERENCE] == "true"
     val conversation =
       if (isEphemeral) {
-        val accelerator = model.currentAccelerator ?: Accelerator.GPU
+        val accelerator = model.currentAccelerator ?: Accelerator.CPU
         val topK = model.getIntConfigValue(key = ConfigKeys.TOPK, defaultValue = DEFAULT_TOPK)
         val topP = model.getFloatConfigValue(key = ConfigKeys.TOPP, defaultValue = DEFAULT_TOPP)
         val temperature =

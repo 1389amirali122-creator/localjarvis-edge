@@ -40,7 +40,6 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -59,7 +58,12 @@ fun GalleryTopAppBar(
   scrollBehavior: TopAppBarScrollBehavior? = null,
   subtitle: String = "",
 ) {
-  val titleColor = MaterialTheme.colorScheme.onSurface
+  // LocalJarvis: the brand title is rendered in the Jarvis cyan primary color so the word
+  // mark pops against the dark navy top app bar. Non-brand titles (e.g. task labels) keep
+  // the upstream onSurface color.
+  val isBrandTitle = title == stringResource(R.string.app_name)
+  val titleColor =
+    if (isBrandTitle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
   CenterAlignedTopAppBar(
     title = {
       Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -67,19 +71,28 @@ fun GalleryTopAppBar(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-          if (title == stringResource(R.string.app_name)) {
+          if (isBrandTitle) {
             Icon(
               painterResource(R.drawable.logo),
               modifier = Modifier.size(20.dp),
               contentDescription = null,
-              tint = Color.Unspecified,
+              // LocalJarvis: tint the logo drawable with the cyan primary so it matches the
+              // word mark instead of inheriting whatever colors the vector drawable ships.
+              tint = MaterialTheme.colorScheme.primary,
             )
           }
           BasicText(
             text = title,
             maxLines = 1,
             color = { titleColor },
-            style = MaterialTheme.typography.titleMedium,
+            style =
+              if (isBrandTitle) {
+                MaterialTheme.typography.titleMedium.copy(
+                  fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                )
+              } else {
+                MaterialTheme.typography.titleMedium
+              },
             autoSize =
               TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 16.sp, stepSize = 1.sp),
           )
@@ -103,6 +116,9 @@ fun GalleryTopAppBar(
             Icon(
               imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
               contentDescription = stringResource(R.string.cd_navigate_back_icon),
+              // LocalJarvis: tint navigation icons with the cyan primary for a consistent
+              // brand accent across the top app bar.
+              tint = MaterialTheme.colorScheme.primary,
             )
           }
         }
@@ -111,6 +127,7 @@ fun GalleryTopAppBar(
             Icon(
               imageVector = Icons.Rounded.Menu,
               contentDescription = stringResource(R.string.cd_menu),
+              tint = MaterialTheme.colorScheme.primary,
             )
           }
         }
@@ -127,14 +144,22 @@ fun GalleryTopAppBar(
             Icon(
               imageVector = Icons.Rounded.Settings,
               contentDescription = stringResource(R.string.cd_app_settings_icon),
-              tint = MaterialTheme.colorScheme.onSurface,
+              // LocalJarvis: settings icon uses the cyan primary too, matching the menu and
+              // back buttons.
+              tint = MaterialTheme.colorScheme.primary,
             )
           }
         }
 
         // Click a button to navigate up.
         AppBarActionType.NAVIGATE_UP -> {
-          TextButton(onClick = rightAction.actionFn) { Text("Done") }
+          // LocalJarvis: localize the "Done" button label for Persian.
+          TextButton(onClick = rightAction.actionFn) {
+            Text(
+              stringResource(R.string.done),
+              color = MaterialTheme.colorScheme.primary,
+            )
+          }
         }
 
         // Click an icon to open "import from URL" dialog.
@@ -143,7 +168,7 @@ fun GalleryTopAppBar(
             Icon(
               imageVector = Icons.Rounded.Link,
               contentDescription = stringResource(R.string.cd_hf_import_from_url_button),
-              tint = MaterialTheme.colorScheme.onSurface,
+              tint = MaterialTheme.colorScheme.primary,
             )
           }
         }
