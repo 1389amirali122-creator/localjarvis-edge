@@ -70,7 +70,7 @@ android {
 
   buildTypes {
     release {
-      isMinifyEnabled = false
+      isMinifyEnabled = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       signingConfig = signingConfigs.getByName("debug")
     }
@@ -191,7 +191,6 @@ dependencies {
   // Gallery ships only MLKit / MediaPipe / system speech engines, which do not include
   // offline Persian. Vosk runs fully offline with a small (~50 MB) Persian acoustic model
   // loaded from the user's storage.
-  implementation("com.alphacephei:vosk-android:0.3.47")
   // LocalJarvis: document/file picker for importing custom .litertlm and .gguf model files
   // from any folder via the Storage Access Framework. androidx.activity.compose already
   // exposes the launcher primitives, this only pulls in the typed contracts helpers.
