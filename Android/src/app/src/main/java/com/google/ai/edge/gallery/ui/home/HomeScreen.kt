@@ -332,6 +332,45 @@ fun HomeScreen(
               }
               Spacer(modifier = Modifier.height(16.dp))
               Row(modifier = Modifier.fillMaxWidth()) {
+                // هوشمند: Chat button — navigate to LLM Chat task
+                SquareDrawerItem(
+                  label = "گفتگو",
+                  description = "شروع گفتگو با مدل",
+                  icon = Icons.Rounded.Chat,
+                  onClick = {
+                    scope.launch { drawerState.close() }
+                    tasks.firstOrNull()?.let { task -> navigateToTaskScreen(task) }
+                  },
+                  modifier = Modifier.weight(1f),
+                  iconBrush =
+                    linearGradient(
+                      colors =
+                        listOf(
+                          MaterialTheme.customColors.taskBgGradientColors[2][0],
+                          MaterialTheme.customColors.taskBgGradientColors[2][1],
+                        )
+                    ),
+                )
+                Spacer(modifier = Modifier.width(16.dp))
+                // هوشمند: Model Manager button
+                SquareDrawerItem(
+                  label = "مدیریت مدل‌ها",
+                  description = "مدل‌های وارد شده",
+                  icon = Icons.Rounded.Storage,
+                  onClick = {
+                    scope.launch { drawerState.close() }
+                    onModelsClicked()
+                  },
+                  modifier = Modifier.weight(1f),
+                  iconBrush =
+                    linearGradient(
+                      colors =
+                        listOf(
+                          MaterialTheme.customColors.taskBgGradientColors[3 % MaterialTheme.customColors.taskBgGradientColors.size][0],
+                          MaterialTheme.customColors.taskBgGradientColors[3 % MaterialTheme.customColors.taskBgGradientColors.size][1],
+                        )
+                    ),
+                )
               }
             }
           }
