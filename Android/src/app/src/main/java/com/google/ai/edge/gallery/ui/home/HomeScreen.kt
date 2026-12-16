@@ -247,49 +247,8 @@ fun HomeScreen(
 
   // Show home screen content when TOS has been accepted.
   if (!showTosDialog) {
-    // The code below manages the display of the model allowlist loading indicator with a debounced
-    // delay. It ensures that a progress indicator is only shown if the loading operation
-    // (represented by `uiState.loadingModelAllowlist`) takes longer than 200 milliseconds.
-    // If the loading completes within 200ms, the indicator is never shown,
-    // preventing a "flicker" and improving the perceived responsiveness of the UI.
-    // The `loadingModelAllowlistDelayed` state is used to control the actual
-    // visibility of the indicator based on this debounced logic.
-    var loadingModelAllowlistDelayed by remember { mutableStateOf(false) }
-    // This effect runs whenever uiState.loadingModelAllowlist changes
-    LaunchedEffect(uiState.loadingModelAllowlist) {
-      if (uiState.loadingModelAllowlist) {
-        // If loading starts, wait for 200ms
-        delay(200)
-        // After 200ms, check if loadingModelAllowlist is still true
-        if (uiState.loadingModelAllowlist) {
-          loadingModelAllowlistDelayed = true
-        }
-      } else {
-        // If loading finishes, immediately hide the indicator
-        loadingModelAllowlistDelayed = false
-      }
-    }
-
-    // Label and spinner to show when in the process of loading model allowlist.
-    if (loadingModelAllowlistDelayed) {
-      Row(
-        modifier = Modifier.fillMaxSize(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-      ) {
-        CircularProgressIndicator(
-          trackColor = MaterialTheme.colorScheme.surfaceVariant,
-          strokeWidth = 3.dp,
-          modifier = Modifier.padding(end = 8.dp).size(20.dp),
-        )
-        Text(
-          stringResource(R.string.loading_model_list),
-          style = MaterialTheme.typography.bodyMedium,
-        )
-      }
-    }
-    // Main UI when allowlist is done loading.
-    if (!loadingModelAllowlistDelayed && !uiState.loadingModelAllowlist) {
+    // هوشمند: No model allowlist loading — show content directly.
+    run {
       val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 
       val requestPermissionLauncher =

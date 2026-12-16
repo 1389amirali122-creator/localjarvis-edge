@@ -62,9 +62,9 @@
   <string name="app_intro" translatable="true" description="Introduction text shown on the home screen. [CHAR_LIMIT=90]">Explore a world of amazing on-device models from</string>
   <!-- LocalJarvis: the product name. Kept as translatable="false" because the brand should not be
        translated. The Persian (values-fa) override below also keeps the literal "LocalJarvis". -->
-  <string name="app_name" translatable="false">LocalJarvis</string>
-  <string name="app_name_first_part" translatable="false">Local</string>
-  <string name="app_name_second_part" translatable="false">Jarvis</string>
+  <string name="app_name" translatable="false">هوشمند</string>
+  <string name="app_name_first_part" translatable="false">هوش</string>
+  <string name="app_name_second_part" translatable="false">مند</string>
   <string name="askimage_emptystate_title" translatable="false">Ask Image</string>
   <plurals name="askimage_emptystate_content" translatable="true" description="Instructions shown when starting a chat with image input, explaining how to add images. %d is the maximum number of images per chat for the selected model. [CHAR_LIMIT=203]">
     <item quantity="one">To get started, tap the + below to add an image (max %d image per chat) and type a prompt to ask a question about it!</item>

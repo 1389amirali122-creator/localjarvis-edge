@@ -174,7 +174,6 @@ class MainActivity : ComponentActivity(), VirtualDevicePermissionsHost {
       contentSet = true
     }
 
-    modelManagerViewModel.loadModelAllowlist()
 
     // Show splash screen.
     val splashScreen = installSplashScreen()
